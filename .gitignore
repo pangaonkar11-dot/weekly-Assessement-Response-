@@ -1,0 +1,86 @@
+!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Weekly Home Improvement Assessment Questionnaire</title>
+<style>
+ body { font-family: Arial, sans-serif; margin: 20px; line-height: 1.5; }
+ h2 { color: #2a4d69; }
+ fieldset { margin-bottom: 20px; padding: 15px; border: 1px solid #ccc; }
+ legend { font-weight: bold; }
+ label { display: block; margin-top: 10px; }
+ .scale-table { border-collapse: collapse; width: 100%; margin-top: 10px; }
+ .scale-table th, .scale-table td { border: 1px solid #ccc; padding: 5px; text-align: center; }
+ .required::after { content: " *"; color: red; }
+ button { padding: 10px 20px; background: #2a4d69; color: white; border: none; cursor: pointer; }
+ button:hover { background: #1e354a; }
+</style>
+</head>
+<body>
+
+<h2>Weekly Home Improvement Assessment Questionnaire<br>
+साप्ताहिक गृह सुधार मूल्यांकन प्रश्नावली<br>
+साप्ताहिक गृह सुधार मूल्यांकन प्रश्नावली</h2>
+
+<!-- scale & instructions skipped for brevity; use your full form here -->
+<!-- paste the full form HTML exactly as you already have it, but ensure form ID is assessmentForm -->
+
+<form id="assessmentForm">
+ <!-- paste all your fieldsets and inputs here (from your earlier HTML) -->
+ <!-- ensure each input has a unique name attribute (they already do in your HTML) -->
+ <!-- for brevity I'm assuming you've pasted the full form fields -->
+ <!-- ... -->
+ <button type="submit" id="submitBtn">Submit / जमा करें / सादर करा</button>
+</form>
+
+<script>
+/* ====== CONFIG ====== */
+const scriptURL = 'https://script.google.com/macros/s/AKfycbzXt2vF5nCQN5dwsdvFi2lvUTJNR-ScOa2-kg8WQzvErfr9FTv6VuGu7YQwwJHWx9le/exec'; // <const INSTITUTION_PHONE = '917620085231'; // <-- replace if different. Format: countrycode+number, no plus sign, no spaces
+/* ====== END CONFIG ====== */
+
+const form = document.getElementById('assessmentForm');
+const submitBtn = document.getElementById('submitBtn');
+
+form.addEventListener('submit', function (e) {
+ e.preventDefault();
+ submitBtn.disabled = true;
+ submitBtn.textContent = 'Submitting...';
+
+ const fd = new FormData(form);
+ // Build a readable summary for WhatsApp
+ let waMessage = 'Weekly Assessment - Responses:%0A'; // %0A newline for URL
+ for (const [k, v] of fd.entries()) {
+   waMessage += `${k}: ${v}%0A`;
+ }
+
+ // Submit to Apps Script (as urlencoded)
+ const params = new URLSearchParams();
+ for (const [k, v] of fd.entries()) params.append(k, v);
+
+ fetch(scriptURL, {
+   method: 'POST',
+   body: params
+ })
+ .then(response => response.json ? response.json() : response.text())
+ .then(res => {
+   // success — open WhatsApp in a new tab so user can press SEND
+   const waUrl = `https://wa.me/${INSTITUTION_PHONE}?text=` + waMessage;
+   // On mobile this will open WhatsApp app; on desktop it will open WhatsApp Web.
+   window.open(waUrl, '_blank');
+
+   alert('Thank you — your form is submitted. A WhatsApp window/tab has opened. Please press SEND in WhatsApp to deliver a copy to our number.');
+   form.reset();
+ })
+ .catch(err => {
+   console.error('Submit error:', err);
+   alert('Submission failed. You can still send a copy manually to WhatsApp: +91 76200 85231. Please save your responses (you can copy them) and try again later.');
+ })
+ .finally(() => {
+   submitBtn.disabled = false;
+   submitBtn.textContent = 'Submit / जमा करें / सादर करा';
+ });
+});
+</script>
+
+</body>
+</html>
